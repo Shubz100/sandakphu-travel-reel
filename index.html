@@ -194,15 +194,14 @@ async function preload(){
   ready=true;
 }
 const durEl=document.getElementById('dur'),durV=document.getElementById('durv');durEl.oninput=()=>durV.textContent=durEl.value+'s';const run=()=>new Promise(res=>{const total=+durEl.value,t0=performance.now();const step=async()=>{const el=(performance.now()-t0)/1000,t=Math.min(END,el*END/total);await frame(t);el<total?requestAnimationFrame(step):res()};step()});
-async function go(record){
-  btn.forEach(b=>b.disabled=true);await preload();await frame(0);await idle();draw(0);
+async function go(record){await frame(0);await idle();draw(0);
   let mr,chunks=[],type,audioCtx,audioSrc;
   if(record){
     type=["video/mp4;codecs=avc1.640028","video/mp4","video/webm;codecs=vp9","video/webm"].find(m=>MediaRecorder.isTypeSupported(m));
     let stream=cv.captureStream(30);const af=document.getElementById('audiofile').files[0]||(window.__defaultSongRemoved?null:await (await fetch('data:audio/mpeg;base64,'+window.__DEFAULT_SONG)).blob());if(af){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();const buf=await audioCtx.decodeAudioData(await af.arrayBuffer());audioSrc=audioCtx.createBufferSource();audioSrc.buffer=buf;const dest=audioCtx.createMediaStreamDestination();audioSrc.connect(dest);audioSrc.connect(audioCtx.destination);stream=new MediaStream([...stream.getVideoTracks(),...dest.stream.getAudioTracks()]);audioSrc.start(0,document.getElementById('audiofile').files[0]?parseFloat(document.getElementById('audiostart').value||0):0)}catch(e){}}mr=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:8e6,audioBitsPerSecond:192000});mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};mr.start(250);
   }
   msg.textContent=record?"Recording. Keep this tab open and visible.":"Playing preview.";
-  if(!record&&(!window.__defaultSongRemoved||document.getElementById('audiofile').files[0])){window.__pa=new Audio(document.getElementById('audiofile').files[0]?URL.createObjectURL(document.getElementById('audiofile').files[0]):'data:audio/mpeg;base64,'+window.__DEFAULT_SONG);window.__pa.currentTime=document.getElementById('audiofile').files[0]?parseFloat(document.getElementById('audiostart').value||0):0;window.__pa.muted=!!window.__muted;window.__pa.play().catch(()=>{})}
+  if(!record&&(!window.__defaultSongRemoved||document.getElementById('audiofile').files[0])){window.__pa=new Audio(document.getElementById('audiofile').files[0]?URL.createObjectURL(document.getElementById('audiofile').files[0]):'data:audio/mpeg;base64,'+window.__DEFAULT_SONG);const __unlock=new Audio('data:audio/mpeg;base64,'+window.__DEFAULT_SONG);__unlock.muted=true;__unlock.play().catch(()=>{});window.__pa.currentTime=document.getElementById('audiofile').files[0]?parseFloat(document.getElementById('audiostart').value||0):0;window.__pa.muted=!!window.__muted;window.__pa.play().catch(()=>{})}
   await run();
   if(record){
     try{audioSrc&&audioSrc.stop()}catch(e){} await new Promise(r=>{mr.onstop=r;mr.stop()});
@@ -275,5 +274,35 @@ document.addEventListener('DOMContentLoaded',()=>{
  setTimeout(renderPro,50);
  const add=document.getElementById('addplace');
  if(add)add.addEventListener('click',()=>setTimeout(renderPro,80));
+});
+</script>
+<script>
+// Professional organisation + multiple trips
+document.addEventListener('DOMContentLoaded',()=>{
+ const style=document.createElement('style');
+ style.textContent=`
+ body{background:#0b1220;color:#fff;font-family:system-ui}
+ button{padding:11px 16px;border-radius:12px;border:0;font-weight:700;cursor:pointer}
+ #play{background:#f5a623;color:#111}#rec{background:#ff3ea5;color:#fff}#mute{background:#16202e;color:#fff;border:1px solid #3a4a5f}
+ .panel{background:#111b2a;border:1px solid #24344a;border-radius:18px;padding:16px;margin:14px auto;max-width:600px;display:grid;gap:12px}
+ .panel h3{margin:0;font-size:16px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+ select,input{color-scheme:dark}`;
+ document.head.append(style);
+ // Trip manager panel at top of editor area
+ const editor=document.getElementById('editor');
+ const panel=document.createElement('section');panel.className='panel';
+ panel.innerHTML='<h3>My Trips</h3><div class="row"><select id="tripsel" style="flex:1;padding:11px;border-radius:11px;background:#0d1622;color:#fff;border:1px solid #3a4a5f"></select><input id="tripname" placeholder="New trip name" style="flex:1;padding:11px;border-radius:11px;background:#0d1622;color:#fff;border:1px solid #3a4a5f"><button id="newtrip" style="background:#f5a623;color:#111">+ New trip</button><button id="deltrip" style="background:#ff3b30;color:#fff">Delete trip</button></div><p style="color:#b9c7d6;margin:0;font-size:13px">Each trip is separate. Places, dates and photos stay with that trip.</p>';
+ editor.parentNode.insertBefore(panel,editor);
+ let trips={};try{trips=JSON.parse(localStorage.getItem('reelTrips')||'{}')}catch(e){}
+ let current=localStorage.getItem('reelCurrentTrip')||'Sandakphu Trip';
+ if(!trips[current])trips[current]=JSON.parse(localStorage.getItem('reelPlacesAudio')||'null');
+ const sel=document.getElementById('tripsel');
+ function refresh(){sel.innerHTML='';Object.keys(trips).forEach(n=>{const o=document.createElement('option');o.value=o.textContent=n;sel.append(o)});sel.value=current}
+ function saveTrip(){trips[current]=Object.entries(P).map(([k,v])=>({k,lng:v[0],lat:v[1],zoom:v[2],name:v[3],date:v.date||'',mode:v.mode||''}));localStorage.setItem('reelTrips',JSON.stringify(trips));localStorage.setItem('reelCurrentTrip',current)}
+ setInterval(saveTrip,3000);
+ sel.onchange=()=>{saveTrip();current=sel.value;localStorage.setItem('reelCurrentTrip',current);if(trips[current]){Object.keys(P).forEach(k=>delete P[k]);trips[current].forEach(x=>P[x.k]=[x.lng,x.lat,x.zoom,x.name])}if(window.__renderPro)window.__renderPro();draw(cur)};
+ document.getElementById('newtrip').onclick=()=>{const n=document.getElementById('tripname').value.trim()||('Trip '+(Object.keys(trips).length+1));saveTrip();current=n;trips[n]=[{k:'start',lng:87.8615,lat:23.2324,zoom:8.6,name:'Start place'},{k:'end',lng:88.4414,lat:26.6836,zoom:8,name:'End place'}];localStorage.setItem('reelTrips',JSON.stringify(trips));localStorage.setItem('reelCurrentTrip',current);Object.keys(P).forEach(k=>delete P[k]);P.start=[87.8615,23.2324,8.6,'Start place'];P.end=[88.4414,26.6836,8,'End place'];refresh();if(window.__renderPro)window.__renderPro();draw(cur)};
+ document.getElementById('deltrip').onclick=()=>{if(Object.keys(trips).length<=1)return alert('Keep at least one trip');delete trips[current];current=Object.keys(trips)[0];localStorage.setItem('reelTrips',JSON.stringify(trips));localStorage.setItem('reelCurrentTrip',current);if(trips[current])localStorage.setItem('reelPlacesAudio',JSON.stringify(trips[current]));location.reload()};
+ refresh();
 });
 </script></body></html>
