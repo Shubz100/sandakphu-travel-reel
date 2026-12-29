@@ -68,7 +68,7 @@ body{margin:0;background:#07131f;color:#fff;font:15px system-ui,sans-serif;displ
 #map{position:fixed;left:-3000px;top:0;width:540px;height:960px}
 #side{width:280px}button{font:inherit;padding:10px 14px;margin:0 6px 8px 0;cursor:pointer}
 label{display:block;margin:10px 0}input{display:block;max-width:100%}a{color:#9fd3ff}
-</style><script>if(!localStorage.getItem('reelV8')){localStorage.removeItem('reelTrips');localStorage.removeItem('reelCurrentTrip');localStorage.removeItem('reelPlacesAudio');localStorage.removeItem('reelTripOrder');localStorage.setItem('reelV8','1')}</script></head><body>
+</style></head><body>
 <div id="map"></div><canvas id="out" width="1080" height="1920"></canvas>
 <div id="side">
 <label style="display:flex;align-items:center;gap:8px;color:#fff;font:14px system-ui">Total time <input id="dur" type="range" min="15" max="60" step="1" value="36" style="width:160px"><b id="durv">36s</b></label><span style="color:#fff;font:13px system-ui">Audio: Chammak Challo (Akon) 0:36 viral segment — add in Instagram via Use audio</span><span id="songname" style="color:#fff;font-family:system-ui">Song: Chammak Challo (default, synced)</span><button id="removesong" type="button">Remove song</button><label style="color:#fff;font-family:system-ui">Add your own song <input id="audiofile" type="file" accept="audio/*"></label><label style="color:#fff;font-family:system-ui">Start at sec <input id="audiostart" type="number" min="0" step="0.1" value="0" style="width:70px"></label><button id="mute" type="button">🔊 Sound on</button><button id="play" disabled>Preview</button><button id="rec" disabled>Record video</button>
