@@ -179,7 +179,7 @@ function draw(t){
   }
   text(sharp?credit:"Imagery: NASA Blue Marble",540,1895,20,"#ffffffaa",400);
 }
-const frame=t=>new Promise(res=>{map.once("render",()=>{draw(t);res()});map.jumpTo(camera(t));map.triggerRepaint()});
+const frame=t=>new Promise(res=>{let done=false;const fin=()=>{if(done)return;done=true;try{draw(t)}catch(e){}res()};map.once("render",fin);setTimeout(fin,120);try{map.jumpTo(camera(t));map.triggerRepaint()}catch(e){fin()}});
 const idle=()=>new Promise(res=>{const done=()=>{clearTimeout(id);res()},id=setTimeout(done,2500);map.once("idle",done);map.triggerRepaint()});
 const btn=[play,rec];let ready=false;
 async function preload(){
