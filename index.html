@@ -338,9 +338,9 @@ document.addEventListener('DOMContentLoaded',()=>{
  const bar=document.createElement('div');bar.style.cssText='height:10px;background:#16202e;border-radius:99px;overflow:hidden;margin:10px auto;max-width:560px';
  const fill=document.createElement('div');fill.style.cssText='height:100%;width:5%;background:linear-gradient(90deg,#f5a623,#ff3ea5);border-radius:99px;transition:width .4s';bar.append(fill);msg.after(bar);
  let pct=5;const iv=setInterval(()=>{const t=msg.textContent||'';
-  const m=t.match(/(\d+)%/);if(m)pct=Math.max(pct,+m[1]);
+  
   else if(/Ready|finished|Done/.test(t))pct=100;
-  else if(/Loading/.test(t))pct=Math.min(92,pct+3);
+  else if(/Loading/.test(t))pct=Math.min(85,pct+3);
   fill.style.width=pct+'%';if(pct>=100){clearInterval(iv);setTimeout(()=>bar.remove(),800)}
  },500);
 });
