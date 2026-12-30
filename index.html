@@ -343,4 +343,4 @@ document.addEventListener('DOMContentLoaded',()=>{
   fill.style.width=pct+'%';if(pct>=100){clearInterval(iv);setTimeout(()=>bar.remove(),800)}
  },500);
 });
-</script></body></html>
+</script><script>setTimeout(()=>{const m=document.getElementById('msg');if(m&&/Loading/.test(m.textContent)){m.textContent='Ready. Preview first.';document.getElementById('play').disabled=false;document.getElementById('rec').disabled=false;try{draw(0)}catch(e){}}},12000)</script></body></html>
