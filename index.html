@@ -338,7 +338,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const bar=document.getElementById('loadbar'),fill=document.getElementById('loadfill');if(!bar||!fill)return;
  let pct=5;const iv=setInterval(()=>{const t=msg.textContent||'';
   
-  else if(/Ready|finished|Done/.test(t))pct=100;
+  if(/Ready|finished|Done/.test(t))pct=100;
   else if(/Loading/.test(t))pct=Math.min(85,pct+3);
   fill.style.width=pct+'%';if(pct>=100){clearInterval(iv);setTimeout(()=>bar.remove(),800)}
  },500);
